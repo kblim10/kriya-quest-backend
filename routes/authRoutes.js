@@ -9,7 +9,8 @@ const {
   updateProfile,
   addAddress,
   updateAddress,
-  deleteAddress
+  deleteAddress,
+  createAdmin
 } = require('../controllers/authController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -18,6 +19,7 @@ router.post('/register', register); // Customer only
 router.post('/register/craftsman', registerCraftsman); // Craftsman with invite token
 router.get('/validate-invite/:token', validateInviteToken); // Validate invite token
 router.post('/login', login);
+router.post('/create-admin', createAdmin); // One-time admin setup with secret key
 
 // Protected routes
 router.get('/me', protect, getMe);

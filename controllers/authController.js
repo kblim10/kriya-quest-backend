@@ -386,3 +386,55 @@ exports.registerCraftsman = async (req, res, next) => {
   }
 };
 
+// @desc    Create admin user (one-time setup)
+// @route   POST /api/auth/create-admin
+// @access  Public (with secret key)
+exports.createAdmin = async (req, res, next) => {
+  try {
+    const { name, email, password, phoneNumber, secretKey } = req.body;
+    
+    // Verify secret key
+    const ADMIN_SECRET = process.env.ADMIN_CREATE_SECRET || 'kriya-quest-admin-secret-2024';
+    if (secretKey !== ADMIN_SECRET) {
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid secret key'
+      });
+    }
+    
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email sudah terdaftar'
+      });
+    }
+    
+    // Create admin user
+    const admin = await User.create({
+      name,
+      email,
+      password,
+      phoneNumber,
+      role: 'admin'
+    });
+    
+    // Generate token
+    const token = generateToken(admin._id, admin.role);
+    
+    res.status(201).json({
+      success: true,
+      message: 'Admin account created successfully',
+      data: {
+        token,
+        user: admin.getPublicProfile()
+      }
+    });
+    
+  } catch (error) {
+    next(error);
+  }
+};
+
+
