@@ -30,6 +30,9 @@ const productSchema = new mongoose.Schema({
     type: String,
     default: 'https://via.placeholder.com/300'
   },
+  imagePublicId: {
+    type: String // Cloudinary public_id for deletion
+  },
   artisan: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -44,6 +47,9 @@ const productSchema = new mongoose.Schema({
   // Game Integration - 3D Model URL (opsional)
   model3dUrl: {
     type: String
+  },
+  model3dPublicId: {
+    type: String // Cloudinary public_id for 3D model
   },
   
   // Statistics

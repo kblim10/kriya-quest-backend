@@ -9,15 +9,15 @@ const {
   updateProductStatus
 } = require('../controllers/productController');
 const { protect, authorize } = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { uploadProductImage } = require('../utils/cloudinaryService');
 
 // Public routes (untuk game)
 router.get('/', getProducts);
 router.get('/:id', getProduct);
 
-// Protected routes (Craftsman only)
-router.post('/', protect, authorize('craftsman'), upload.single('image'), createProduct);
-router.put('/:id', protect, authorize('craftsman'), upload.single('image'), updateProduct);
+// Protected routes (Craftsman only) - using Cloudinary upload
+router.post('/', protect, authorize('craftsman'), uploadProductImage.single('image'), createProduct);
+router.put('/:id', protect, authorize('craftsman'), uploadProductImage.single('image'), updateProduct);
 router.delete('/:id', protect, authorize('craftsman'), deleteProduct);
 
 // Admin routes (untuk approve produk)

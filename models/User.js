@@ -25,9 +25,22 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Nomor HP wajib diisi']
   },
+  coinBalance: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  gameData: {
+    playerId: String,
+    level: { type: Number, default: 1 },
+    experience: { type: Number, default: 0 },
+    lastLogin: Date,
+    achievements: [String],
+    completedQuests: [String]
+  },
   role: {
     type: String,
-    enum: ['craftsman', 'customer'],
+    enum: ['admin', 'craftsman', 'customer'],
     required: [true, 'Role wajib diisi']
   },
   

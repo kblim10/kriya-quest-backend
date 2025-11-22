@@ -2,14 +2,26 @@
 
 Backend REST API untuk platform **Kriya-Quest Game-Commerce** yang menghubungkan Game Mobile (Godot) dengan Web Dashboard (React).
 
+**🆕 Phase 1 Complete:** Admin panel & Invite-based craftsman registration ✅
+
 ---
 
 ## 🎯 Fitur Utama
 
 ### ✅ Authentication & Authorization
-- Register & Login dengan JWT
-- Role-based access (Craftsman vs Customer)
+- **Admin Panel** with invite token system (NEW)
+- **Invite-based** craftsman registration (NEW)
+- **Customer registration** via game integration
+- JWT authentication with role-based access
+- 3 Roles: `admin`, `craftsman`, `customer`
 - Protected routes dengan middleware
+
+### ✅ Admin Management (NEW)
+- Generate invite tokens untuk craftsman
+- Manage invites (list, filter, revoke, resend)
+- View user statistics (admin/craftsman/customer)
+- View invite statistics (pending/used/expired/revoked)
+- Admin account creation via CLI script
 
 ### ✅ Product Management
 - CRUD produk (Craftsman)
@@ -37,10 +49,10 @@ Backend REST API untuk platform **Kriya-Quest Game-Commerce** yang menghubungkan
 
 ## 🏗️ Tech Stack
 
-- **Runtime:** Node.js
+- **Runtime:** Node.js 18.x
 - **Framework:** Express.js
 - **Database:** MongoDB (Mongoose ODM)
-- **Authentication:** JWT (JSON Web Tokens)
+- **Authentication:** JWT (JSON Web Tokens) + bcryptjs
 - **File Upload:** Multer
 - **HTTP Client:** Axios (untuk WhatsApp API)
 - **Environment:** dotenv
@@ -52,34 +64,45 @@ Backend REST API untuk platform **Kriya-Quest Game-Commerce** yang menghubungkan
 ```
 backend-kriya-quest/
 ├── config/
-│   └── database.js          # MongoDB connection
+│   └── database.js           # MongoDB connection
 ├── controllers/
-│   ├── authController.js    # Auth logic (register, login, profile)
-│   ├── productController.js # Product CRUD
-│   ├── orderController.js   # Order management (create, confirm, update)
-│   └── storeController.js   # Store list untuk game
+│   ├── authController.js     # Auth logic (register, login, profile)
+│   ├── adminController.js    # Admin invite & user management (NEW)
+│   ├── productController.js  # Product CRUD
+│   ├── orderController.js    # Order management (create, confirm, update)
+│   └── storeController.js    # Store list untuk game
 ├── middleware/
-│   ├── auth.js              # JWT protect & authorize
-│   ├── upload.js            # Multer file upload
-│   └── errorHandler.js      # Global error handler
+│   ├── auth.js               # JWT protect & authorize
+│   ├── adminAuth.js          # Admin-only middleware (NEW)
+│   ├── upload.js             # Multer file upload
+│   └── errorHandler.js       # Global error handler
 ├── models/
-│   ├── User.js              # User schema (Craftsman + Customer)
-│   ├── Product.js           # Product schema
-│   └── Order.js             # Order schema
+│   ├── User.js               # User schema (Admin + Craftsman + Customer)
+│   ├── InviteToken.js        # Invite token schema (NEW)
+│   ├── Product.js            # Product schema
+│   └── Order.js              # Order schema
 ├── routes/
-│   ├── authRoutes.js        # Auth endpoints
-│   ├── productRoutes.js     # Product endpoints
-│   ├── orderRoutes.js       # Order endpoints
-│   └── storeRoutes.js       # Store endpoints
+│   ├── authRoutes.js         # Auth endpoints (updated)
+│   ├── adminRoutes.js        # Admin endpoints (NEW)
+│   ├── productRoutes.js      # Product endpoints
+│   ├── orderRoutes.js        # Order endpoints
+│   └── storeRoutes.js        # Store endpoints
+├── scripts/
+│   └── createAdmin.js        # CLI tool to create admin accounts (NEW)
 ├── utils/
-│   ├── jwtUtils.js          # JWT helpers
-│   └── whatsappService.js   # WhatsApp API integration
-├── uploads/                 # Folder untuk gambar produk
-├── .env.example             # Environment variables template
+│   ├── jwtUtils.js           # JWT helpers
+│   └── whatsappService.js    # WhatsApp API integration
+├── uploads/                  # Folder untuk gambar produk
+├── .env.example              # Environment variables template
 ├── .gitignore
 ├── package.json
-├── server.js                # Main server file
-└── README.md
+├── server.js                 # Main server file
+├── README.md
+├── TESTING.md                # Testing guide ⭐ START HERE
+├── QUICKSTART.md             # Quick setup guide
+├── PHASE1-IMPLEMENTATION.md  # Admin & Invite system documentation
+├── PHASE2-IMPLEMENTATION.md  # Payment & Real-time documentation
+└── DEPLOYMENT.md             # Production deployment guide
 ```
 
 ---
@@ -114,7 +137,29 @@ WHATSAPP_API_URL=https://api.fonnte.com/send
 WHATSAPP_API_KEY=your_fonnte_api_key
 ```
 
-### 3. Setup MongoDB Atlas
+### 3. Create Admin Account (First Time Setup)
+
+**🔐 IMPORTANT:** Sebelum bisa menggunakan sistem, buat admin account terlebih dahulu:
+
+```bash
+npm run create-admin
+```
+
+Follow the prompts:
+```
+Full Name: John Admin
+Email: admin@kriyaquest.com
+Phone Number: 08123456789
+Password: ******
+Confirm Password: ******
+```
+
+Admin account ini yang akan digunakan untuk:
+- Login ke admin panel
+- Generate invite tokens untuk craftsman
+- Manage users dan orders
+
+### 4. Setup MongoDB Atlas
 
 1. Buat account di [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
 2. Create new cluster (free tier)
@@ -122,7 +167,7 @@ WHATSAPP_API_KEY=your_fonnte_api_key
 4. Whitelist IP address (0.0.0.0/0 untuk development)
 5. Get connection string dan paste ke `MONGODB_URI`
 
-### 4. Setup WhatsApp Business API
+### 5. Setup WhatsApp Business API
 
 **Pilihan Provider:**
 
@@ -143,7 +188,7 @@ WHATSAPP_API_KEY=your_fonnte_api_key
 - Website: https://www.twilio.com/whatsapp
 - Harga: Pay per message ($0.005/msg)
 
-### 5. Run Development Server
+### 6. Run Development Server
 
 ```bash
 npm run dev
@@ -151,11 +196,43 @@ npm run dev
 
 Server akan jalan di `http://localhost:5000`
 
-### 6. Run Production
+### 7. Run Production
 
 ```bash
 npm start
 ```
+
+---
+
+## 🔐 User Roles & Registration Flow
+
+### 1. Admin
+- **Registration:** Via CLI script (`npm run create-admin`)
+- **Access:** Full system access
+- **Responsibilities:**
+  - Generate invite tokens untuk craftsman
+  - Manage users (view statistics)
+  - Monitor orders
+  - Revoke/resend invites
+
+### 2. Craftsman
+- **Registration:** Invite-only (via token dari admin)
+- **Flow:**
+  1. Admin generates invite → gets link with token
+  2. Admin sends link ke craftsman via email/WhatsApp
+  3. Craftsman opens link → validates token
+  4. Craftsman fills registration form
+  5. Account created → redirect to dashboard
+- **Access:** Product & order management
+
+### 3. Customer
+- **Registration:** Via game (Godot)
+- **Flow:**
+  1. Player creates account in game
+  2. Game sends registration data to backend API
+  3. Account created automatically
+  4. Customer can access web for order confirmation
+- **Access:** Order tracking, address management
 
 ---
 

@@ -1,24 +1,24 @@
 const User = require('../models/User');
+const InviteToken = require('../models/InviteToken');
 const { generateToken } = require('../utils/jwtUtils');
 
-// @desc    Register new user
+// @desc    Register new customer (Game integration only)
 // @route   POST /api/auth/register
-// @access  Public
+// @access  Public (Game only)
+// @note    Craftsman registration requires invite token - use /api/auth/register/craftsman
 exports.register = async (req, res, next) => {
   try {
     const { 
       name, email, password, phoneNumber, role,
-      // Craftsman fields
-      storeName, storeCategory, storeDescription, gameLocation, realLocation, district, gpsCoordinates, openHours,
       // Customer fields  
       gameUsername
     } = req.body;
     
-    // Validasi role
-    if (!['craftsman', 'customer'].includes(role)) {
+    // Only allow customer registration via this endpoint
+    if (role !== 'customer') {
       return res.status(400).json({
         success: false,
-        message: 'Role harus craftsman atau customer'
+        message: 'This endpoint is for customer registration only. Craftsman registration requires an invite token.'
       });
     }
     
@@ -31,31 +31,15 @@ exports.register = async (req, res, next) => {
       });
     }
     
-    // Prepare user data
+    // Prepare customer data
     const userData = {
       name,
       email,
       password,
       phoneNumber,
-      role
+      role: 'customer',
+      gameUsername: gameUsername || email.split('@')[0]
     };
-    
-    // Add craftsman-specific fields
-    if (role === 'craftsman') {
-      userData.storeName = storeName;
-      userData.storeCategory = storeCategory;
-      userData.storeDescription = storeDescription;
-      userData.gameLocation = gameLocation;
-      userData.realLocation = realLocation;
-      userData.district = district;
-      userData.gpsCoordinates = gpsCoordinates;
-      userData.openHours = openHours;
-    }
-    
-    // Add customer-specific fields
-    if (role === 'customer') {
-      userData.gameUsername = gameUsername || email.split('@')[0];
-    }
     
     // Create user
     const user = await User.create(userData);
@@ -271,3 +255,134 @@ exports.deleteAddress = async (req, res, next) => {
     next(error);
   }
 };
+
+// @desc    Validate invite token
+// @route   GET /api/auth/validate-invite/:token
+// @access  Public
+exports.validateInviteToken = async (req, res, next) => {
+  try {
+    const { token } = req.params;
+
+    const inviteToken = await InviteToken.findOne({ token })
+      .populate('createdBy', 'name email');
+
+    if (!inviteToken) {
+      return res.status(404).json({
+        success: false,
+        message: 'Invalid invite token'
+      });
+    }
+
+    // Check if token is valid
+    if (!inviteToken.isValid()) {
+      return res.status(400).json({
+        success: false,
+        message: `Invite token is ${inviteToken.status}`,
+        status: inviteToken.status
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Invite token is valid',
+      data: {
+        email: inviteToken.email,
+        role: inviteToken.role,
+        expiresAt: inviteToken.expiresAt,
+        createdBy: inviteToken.createdBy
+      }
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Register craftsman with invite token
+// @route   POST /api/auth/register/craftsman
+// @access  Public (with valid invite token)
+exports.registerCraftsman = async (req, res, next) => {
+  try {
+    const { 
+      token,
+      name, email, password, phoneNumber,
+      storeName, storeCategory, storeDescription, 
+      gameLocation, realLocation, district, 
+      gpsCoordinates, openHours
+    } = req.body;
+
+    // Validate invite token
+    const inviteToken = await InviteToken.findOne({ token });
+
+    if (!inviteToken) {
+      return res.status(404).json({
+        success: false,
+        message: 'Invalid invite token'
+      });
+    }
+
+    if (!inviteToken.isValid()) {
+      return res.status(400).json({
+        success: false,
+        message: `Invite token is ${inviteToken.status}. Please contact admin for a new invite.`,
+        status: inviteToken.status
+      });
+    }
+
+    // Check if email matches invite
+    if (email.toLowerCase() !== inviteToken.email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email does not match the invite token'
+      });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email sudah terdaftar'
+      });
+    }
+
+    // Prepare craftsman data
+    const userData = {
+      name,
+      email: email.toLowerCase(),
+      password,
+      phoneNumber,
+      role: 'craftsman',
+      storeName,
+      storeCategory: storeCategory || 'Kerajinan Tangan',
+      storeDescription,
+      gameLocation,
+      realLocation,
+      district: district || 'Tanjung Karang Pusat',
+      gpsCoordinates,
+      openHours: openHours || 'Senin-Jumat: 09:00-17:00'
+    };
+
+    // Create user
+    const user = await User.create(userData);
+
+    // Mark invite token as used
+    await inviteToken.markAsUsed(user._id);
+
+    // Generate JWT token
+    const jwtToken = generateToken(user._id, user.role);
+
+    res.status(201).json({
+      success: true,
+      message: 'Registrasi craftsman berhasil',
+      data: {
+        token: jwtToken,
+        user: user.getPublicProfile()
+      }
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+

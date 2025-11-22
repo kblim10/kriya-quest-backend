@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const User = require('../models/User');
 const { sendOrderNotificationToCraftsman, sendOrderConfirmationToCustomer, sendShippingUpdateToCustomer } = require('../utils/whatsappService');
+const { emitToUser, emitToRole, NotificationEvents } = require('../config/socket');
 
 // @desc    Create order from game (status: waiting_confirmation)
 // @route   POST /api/orders

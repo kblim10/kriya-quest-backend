@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const {
   register,
+  registerCraftsman,
+  validateInviteToken,
   login,
   getMe,
   updateProfile,
@@ -12,7 +14,9 @@ const {
 const { protect, authorize } = require('../middleware/auth');
 
 // Public routes
-router.post('/register', register);
+router.post('/register', register); // Customer only
+router.post('/register/craftsman', registerCraftsman); // Craftsman with invite token
+router.get('/validate-invite/:token', validateInviteToken); // Validate invite token
 router.post('/login', login);
 
 // Protected routes

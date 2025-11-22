@@ -45,15 +45,18 @@ const orderSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: [
+      'waiting_payment',       // Menunggu pembayaran (NEW)
       'waiting_confirmation',  // Order baru dari game, menunggu konfirmasi web
       'pending',               // Sudah dikonfirmasi, menunggu perajin proses
       'processing',            // Perajin sedang kemas
       'shipped',               // Dikirim via kurir
       'ready_for_pickup',      // Siap diambil di toko
       'completed',             // Selesai (barang diterima/diambil)
-      'cancelled'              // Dibatalkan
+      'cancelled',             // Dibatalkan
+      'payment_failed',        // Pembayaran gagal (NEW)
+      'payment_expired'        // Pembayaran kadaluarsa (NEW)
     ],
-    default: 'waiting_confirmation'
+    default: 'waiting_payment'
   },
   shippingMethod: {
     type: String,
@@ -96,15 +99,24 @@ const orderSchema = new mongoose.Schema({
     }
   }],
   
-  // Payment Info (dari game)
+  // Payment Info
   paymentMethod: {
     type: String,
-    default: 'in-game-currency'
+    enum: ['midtrans', 'game_coin', 'cash_on_delivery'],
+    default: 'midtrans'
   },
   paymentStatus: {
     type: String,
-    enum: ['paid', 'pending', 'failed'],
-    default: 'paid' // Karena order dari game sudah bayar
+    enum: ['unpaid', 'pending', 'paid', 'failed', 'expired'],
+    default: 'unpaid'
+  },
+  paymentData: {
+    snapToken: String,         // Midtrans Snap token
+    redirectUrl: String,       // Midtrans payment URL
+    transactionId: String,     // Midtrans transaction ID
+    paymentType: String,       // credit_card, bank_transfer, etc
+    paidAt: Date,              // Waktu pembayaran sukses
+    expiredAt: Date            // Waktu kadaluarsa
   },
   
   // Notes

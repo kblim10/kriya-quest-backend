@@ -1,4 +1,5 @@
- const Product = require('../models/Product');
+const Product = require('../models/Product');
+const { deleteFile } = require('../utils/cloudinaryService');
 
 // @desc    Get all products (with filters)
 // @route   GET /api/products
@@ -86,9 +87,10 @@ exports.createProduct = async (req, res, next) => {
     // Set default status
     req.body.status = 'pending_approval';
     
-    // Jika ada file upload, set imageUrl
+    // Jika ada file upload dari Cloudinary
     if (req.file) {
-      req.body.imageUrl = `${process.env.BACKEND_URL}/uploads/${req.file.filename}`;
+      req.body.imageUrl = req.file.path; // Cloudinary URL
+      req.body.imagePublicId = req.file.filename; // For deletion later
     }
     
     const product = await Product.create(req.body);
@@ -126,9 +128,14 @@ exports.updateProduct = async (req, res, next) => {
       });
     }
     
-    // Jika ada file upload baru
+    // Jika ada file upload baru dari Cloudinary
     if (req.file) {
-      req.body.imageUrl = `${process.env.BACKEND_URL}/uploads/${req.file.filename}`;
+      // Delete old image if exists
+      if (product.imagePublicId) {
+        await deleteFile(product.imagePublicId);
+      }
+      req.body.imageUrl = req.file.path;
+      req.body.imagePublicId = req.file.filename;
     }
     
     product = await Product.findByIdAndUpdate(
