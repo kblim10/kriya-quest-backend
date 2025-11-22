@@ -192,3 +192,157 @@ Indexes akan otomatis dibuat saat aplikasi pertama kali connect ke database.
 ---
 
 **ObjectRocket MongoDB siap digunakan untuk production!** 🚀
+
+---
+
+## 🔴 ISSUE: Manual Admin Creation Required
+
+### Problem
+MongoDB user `kblim` tidak punya write permission ke database. Error saat create admin:
+```
+Error: Command find requires authentication
+```
+
+### Root Cause
+User `kblim` hanya punya read permission atau tidak ada access ke database `kriya-quest`.
+
+---
+
+## ✅ Solution 1: Manual Insert via ObjectRocket Dashboard
+
+### Step 1: Generate Password Hash
+
+Buka PowerShell di project folder:
+```powershell
+cd "d:\backend kriya quest"
+node -e "const bcrypt = require('bcryptjs'); console.log(bcrypt.hashSync('AdminKriya2024!', 10));"
+```
+
+Output contoh:
+```
+$2a$10$8K1p/a0dL0nAqyY/RrkwveHs687p8J8rJU5lREMOvr8L9hOCHsyZu
+```
+
+### Step 2: Access ObjectRocket Dashboard
+
+1. Buka: https://dashboard.heroku.com/apps/kriya-quest-backend
+2. Tab **Resources**
+3. Klik **ObjectRocket for MongoDB** addon
+4. Akan redirect ke ObjectRocket console
+
+### Step 3: Insert Admin Document
+
+1. Di ObjectRocket console, klik **Browser** atau **Collections**
+2. Select database: `kriya-quest`
+3. Select collection: `users`
+4. Click **"Insert Document"** atau **"Add Document"**
+5. Paste JSON ini (ganti password hash dengan hasil Step 1):
+
+```json
+{
+  "name": "Admin Kriya Quest",
+  "email": "admin@kriyaquest.com",
+  "password": "$2a$10$8K1p/a0dL0nAqyY/RrkwveHs687p8J8rJU5lREMOvr8L9hOCHsyZu",
+  "phoneNumber": "+6281234567890",
+  "role": "admin",
+  "createdAt": {"$date": "2025-11-23T00:00:00.000Z"},
+  "updatedAt": {"$date": "2025-11-23T00:00:00.000Z"}
+}
+```
+
+6. Click **Save** atau **Insert**
+
+### Step 4: Test Login
+
+```powershell
+$body = @{email='admin@kriyaquest.com'; password='AdminKriya2024!'} | ConvertTo-Json
+Invoke-RestMethod -Uri "https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com/api/auth/login" -Method Post -Body $body -ContentType "application/json" | ConvertTo-Json -Depth 5
+```
+
+Expected response:
+```json
+{
+  "success": true,
+  "message": "Login berhasil",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "name": "Admin Kriya Quest",
+      "email": "admin@kriyaquest.com",
+      "role": "admin"
+    }
+  }
+}
+```
+
+---
+
+## ✅ Solution 2: Fix Database Permissions (Recommended)
+
+Jika punya akses ke ObjectRocket ACL/Users settings:
+
+### Option A: Grant Permission ke User `kblim`
+
+1. Login ObjectRocket console
+2. Navigate to **ACL** atau **Users** section
+3. Find user: `kblim`
+4. Edit permissions:
+   - Database: `kriya-quest`
+   - Role: `readWrite` atau `dbOwner`
+5. Save changes
+
+Setelah itu, bisa create admin via API:
+```powershell
+$body = @{
+  name='Admin Kriya Quest'
+  email='admin@kriyaquest.com'
+  password='AdminKriya2024!'
+  phoneNumber='+6281234567890'
+  secretKey='kriya-quest-admin-secret-2024'
+} | ConvertTo-Json
+
+Invoke-RestMethod -Uri "https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com/api/auth/create-admin" -Method Post -Body $body -ContentType "application/json"
+```
+
+### Option B: Create New Database User
+
+1. Create new MongoDB user:
+   - Username: `kriyaquest_app`
+   - Password: `<generate_strong_password>`
+   - Database: `kriya-quest`
+   - Role: `readWrite`
+
+2. Update Heroku MONGODB_URI:
+```bash
+heroku config:set MONGODB_URI=mongodb://kriyaquest_app:new_password@iad2-c18-1.mongo.objectrocket.com:52367,iad2-c18-2.mongo.objectrocket.com:52367,iad2-c18-0.mongo.objectrocket.com:52367/kriya-quest?replicaSet=de05c5f2fa984a01af6b482a046275a7 --app kriya-quest-backend
+```
+
+---
+
+## 📋 Current Status
+
+✅ Cloudinary configured (v19)  
+✅ Create admin endpoint added (v20)  
+⚠️ **Admin user creation blocked by MongoDB write permission**  
+📝 **Action required:** Manual insert via ObjectRocket dashboard OR fix database permissions
+
+---
+
+## 🔐 Admin Credentials (After Creation)
+
+```
+Email: admin@kriyaquest.com
+Password: AdminKriya2024!
+```
+
+Use these to login at: https://kriya-quest-dashboard.vercel.app/login
+
+---
+
+## 📞 Need Help?
+
+If you don't have access to ObjectRocket dashboard:
+- Contact Heroku support
+- Email ObjectRocket: support@objectrocket.com
+- Or provide ObjectRocket console access to developer
+

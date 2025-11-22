@@ -5,6 +5,7 @@ const {
   confirmOrder,
   getMyOrders,
   getStoreOrders,
+  getAllOrders,
   getOrder,
   updateOrderStatus,
   cancelOrder
@@ -13,6 +14,9 @@ const { protect, authorize } = require('../middleware/auth');
 
 // Public route (dari game Godot)
 router.post('/', createOrder);
+
+// Admin routes
+router.get('/', protect, authorize('admin'), getAllOrders);
 
 // Customer routes
 router.get('/my-orders', protect, authorize('customer'), getMyOrders);

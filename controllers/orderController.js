@@ -258,6 +258,35 @@ exports.getStoreOrders = async (req, res, next) => {
   }
 };
 
+// @desc    Get all orders (Admin only)
+// @route   GET /api/orders
+// @access  Private (Admin)
+exports.getAllOrders = async (req, res, next) => {
+  try {
+    const { status } = req.query;
+    
+    const filter = {};
+    
+    if (status) {
+      filter.status = status;
+    }
+    
+    const orders = await Order.find(filter)
+      .populate('buyer', 'name email phoneNumber')
+      .populate('products.product')
+      .sort({ createdAt: -1 });
+    
+    res.status(200).json({
+      success: true,
+      count: orders.length,
+      data: orders
+    });
+    
+  } catch (error) {
+    next(error);
+  }
+};
+
 // @desc    Get single order detail
 // @route   GET /api/orders/:id
 // @access  Private
