@@ -1,44 +1,54 @@
 const axios = require('axios');
 
 /**
- * Send WhatsApp Message via API
- * Provider: Bisa pakai Fonnte, Wablas, Twilio, atau WhatsApp Cloud API
+ * Send WhatsApp Message via Wablas API
  * 
  * Setup di .env:
- * WHATSAPP_API_URL=https://api.fonnte.com/send
- * WHATSAPP_API_KEY=your_api_key_here
+ * WABLAS_DOMAIN=https://console.wablas.com (atau domain khusus Anda)
+ * WABLAS_TOKEN=your_wablas_token_here
  */
 
 exports.sendWhatsAppMessage = async (phoneNumber, message) => {
   try {
-    const apiUrl = process.env.WHATSAPP_API_URL;
-    const apiKey = process.env.WHATSAPP_API_KEY;
+    const domain = process.env.WABLAS_DOMAIN || 'https://console.wablas.com';
+    const token = process.env.WABLAS_TOKEN;
     
-    if (!apiUrl || !apiKey) {
-      console.warn('⚠️  WhatsApp API not configured. Message not sent.');
+    if (!token) {
+      console.warn('⚠️  Wablas token not configured. Message not sent.');
       console.log(`📱 Would send to ${phoneNumber}: ${message}`);
-      return { success: false, message: 'WhatsApp API not configured' };
+      return { success: false, message: 'Wablas token not configured' };
     }
     
-    // Format nomor HP (pastikan pakai format internasional)
-    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+62${phoneNumber.replace(/^0/, '')}`;
+    // Format nomor HP untuk Wablas (62xxx tanpa + atau spasi)
+    let formattedPhone = phoneNumber.replace(/\D/g, ''); // Hapus semua non-digit
+    if (formattedPhone.startsWith('0')) {
+      formattedPhone = '62' + formattedPhone.substring(1); // 08xxx -> 628xxx
+    } else if (!formattedPhone.startsWith('62')) {
+      formattedPhone = '62' + formattedPhone; // xxx -> 62xxx
+    }
     
-    // Kirim via API (contoh untuk Fonnte)
+    // Wablas API endpoint untuk send message
+    const apiUrl = `${domain}/api/send-message`;
+    
+    // Kirim via Wablas API
     const response = await axios.post(apiUrl, {
-      target: formattedPhone,
-      message: message,
-      countryCode: '62'
+      phone: formattedPhone,
+      message: message
     }, {
       headers: {
-        'Authorization': apiKey
+        'Authorization': token,
+        'Content-Type': 'application/json'
       }
     });
     
-    console.log(`✅ WhatsApp sent to ${formattedPhone}`);
+    console.log(`✅ WhatsApp sent to ${formattedPhone} via Wablas`);
     return { success: true, data: response.data };
     
   } catch (error) {
-    console.error(`❌ WhatsApp Error: ${error.message}`);
+    console.error(`❌ Wablas Error: ${error.message}`);
+    if (error.response) {
+      console.error(`Response: ${JSON.stringify(error.response.data)}`);
+    }
     return { success: false, error: error.message };
   }
 };
