@@ -21,6 +21,10 @@ connectDB();
 app.use(cors({
   origin: [
     process.env.FRONTEND_URL || 'http://localhost:5173',
+    'https://kriya-quest-dashboard.netlify.app',
+    'https://kriya-quest-dashboard.vercel.app',
+    /vercel\.app$/,
+    /netlify\.app$/,
     process.env.GAME_URL || 'http://localhost:3000'
   ],
   credentials: true
