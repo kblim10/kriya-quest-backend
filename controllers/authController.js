@@ -135,6 +135,14 @@ exports.getMe = async (req, res, next) => {
 // @access  Private
 exports.updateProfile = async (req, res, next) => {
   try {
+    // Prevent email update
+    if (req.body.email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email tidak dapat diubah'
+      });
+    }
+
     const fieldsToUpdate = {
       name: req.body.name,
       phoneNumber: req.body.phoneNumber
