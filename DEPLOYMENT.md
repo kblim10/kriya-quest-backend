@@ -64,14 +64,32 @@ heroku config:set WHATSAPP_API_KEY=your_api_key_here
 heroku config:set WHATSAPP_SENDER_NUMBER=+6281234567890
 ```
 
-### 5. Cek Config Vars (Pastikan MONGODB_URI sudah ada dari ObjectRocket)
+### 5. Set MongoDB Connection String
 
+**📘 IMPORTANT:** Setup MongoDB Atlas terlebih dahulu!
+
+**Panduan lengkap:** [MONGODB-ATLAS-SETUP.md](./MONGODB-ATLAS-SETUP.md)
+
+**Quick steps:**
+1. Buat MongoDB Atlas account (free tier M0)
+2. Create cluster & database user
+3. Get connection string dari Atlas
+4. Set di Heroku:
+
+```bash
+# Set MongoDB connection string dari MongoDB Atlas
+heroku config:set MONGODB_URI="mongodb+srv://username:password@cluster.mongodb.net/kriyaquest?retryWrites=true&w=majority" --app kriya-quest-backend
+```
+
+⚠️ **Gunakan tanda kutip** karena connection string mengandung special characters.
+
+Kemudian cek config vars:
 ```bash
 heroku config --app kriya-quest-backend
 ```
 
 Output harusnya menunjukkan:
-- `MONGODB_URI` atau `OBJECTROCKET_URL` (sudah auto-inject dari add-on)
+- `MONGODB_URI` (connection string MongoDB Anda)
 - Semua environment variables yang baru di-set
 
 ### 6. Deploy ke Heroku
@@ -123,12 +141,17 @@ Harusnya muncul response JSON:
 ```bash
 # Cek apakah MONGODB_URI ada
 heroku config:get MONGODB_URI
-
-# Atau cek ObjectRocket URL
-heroku config:get OBJECTROCKET_URL
 ```
 
-Jika tidak ada, berarti add-on belum terprovision dengan benar. Cek di Heroku Dashboard → Resources.
+Jika tidak ada atau salah, set ulang connection string:
+```bash
+heroku config:set MONGODB_URI="your_mongodb_connection_string"
+```
+
+Pastikan:
+- Connection string valid (dari MongoDB Atlas atau provider lain)
+- IP Heroku sudah di-whitelist di MongoDB (whitelist 0.0.0.0/0 atau semua IP)
+- Username dan password benar
 
 ### Error: Application Error
 ```bash
@@ -170,7 +193,7 @@ heroku logs --tail
 
 ## Important Notes:
 
-1. **MongoDB URI:** ObjectRocket add-on akan otomatis inject `OBJECTROCKET_URL` atau `MONGODB_URI`. Pastikan `config/database.js` membaca variable yang benar.
+1. **MongoDB URI:** Anda harus menyiapkan MongoDB sendiri (disarankan MongoDB Atlas free tier). Set `MONGODB_URI` di Heroku config vars dengan connection string dari MongoDB provider Anda.
 
 2. **Port:** Heroku akan set PORT environment variable otomatis. Server sudah di-setup untuk gunakan `process.env.PORT`.
 

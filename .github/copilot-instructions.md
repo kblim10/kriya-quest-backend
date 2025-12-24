@@ -20,7 +20,7 @@
 - Full documentation in README.md
 
 ## Next Steps:
-1. Setup MongoDB Atlas dan isi MONGODB_URI di .env
+1. ✅ Setup MongoDB Atlas (free tier) dan isi MONGODB_URI di .env - gunakan MongoDB Atlas, BUKAN Heroku add-on
 2. (Optional) Setup WhatsApp API key
 3. Run: npm run dev
 4. Test endpoints dengan Postman

@@ -6,7 +6,7 @@
 - **URL**: https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com
 - **Status**: ✅ Server running (MongoDB connected)
 - **Socket.IO**: ✅ Enabled
-- **MongoDB**: ObjectRocket addon (requires authentication setup)
+- **MongoDB**: MongoDB Atlas atau external MongoDB service
 
 ### Frontend (Vercel)
 - **URL**: https://kriya-quest-dashboard.vercel.app  
@@ -14,32 +14,27 @@
 
 ---
 
-## 🔧 Setup MongoDB Authentication (REQUIRED)
+## 🔧 Setup MongoDB Connection (REQUIRED)
 
-Backend logs menunjukkan error: `❌ Error: Command find requires authentication`
+Pastikan MongoDB sudah terhubung dengan benar:
 
-### Fix MongoDB Authentication:
+### Verify MongoDB Connection:
 
-1. **Buka ObjectRocket Dashboard:**
+1. **Check Heroku Config:**
    ```bash
-   heroku addons:open objectrocket --app kriya-quest-backend
+   heroku config:get MONGODB_URI --app kriya-quest-backend
    ```
 
-2. **Create Database User:**
-   - Di ObjectRocket dashboard → **Users** tab
-   - Click "Add User"
-   - Set username (contoh: `kriyaadmin`)
-   - Set password (contoh: `KriyaQuest2024!`)
-   - Grant role: `readWrite` pada database `kriyaquest`
-
-3. **Update Connection String di Heroku:**
+2. **Set/Update MongoDB URI (jika belum ada):**
    ```bash
-   heroku config:set MONGODB_URI="mongodb://USERNAME:PASSWORD@iad2-c18-1.mongo.objectrocket.com:52367,iad2-c18-2.mongo.objectrocket.com:52367,iad2-c18-0.mongo.objectrocket.com:52367/kriyaquest?replicaSet=de05c5f2fa984a01af6b482a046275a7&ssl=true" --app kriya-quest-backend
+   # Gunakan connection string dari MongoDB Atlas atau provider lain
+   heroku config:set MONGODB_URI="mongodb+srv://username:password@cluster.mongodb.net/kriyaquest?retryWrites=true&w=majority" --app kriya-quest-backend
    ```
    
-   Ganti `USERNAME` dan `PASSWORD` dengan user yang dibuat di step 2.
+   **Penting:** Pastikan IP Heroku sudah di-whitelist di MongoDB provider Anda:
+   - Untuk MongoDB Atlas: Network Access → Add IP Address → Whitelist 0.0.0.0/0
 
-4. **Verify Deployment:**
+3. **Verify Deployment:**
    ```bash
    heroku logs --tail --app kriya-quest-backend
    ```
@@ -140,7 +135,7 @@ Get keys dari: https://dashboard.midtrans.com (Sandbox mode)
 
 ### Issue: MongoDB authentication error
 **Error:** `Command find requires authentication`
-**Fix:** Setup MongoDB user di ObjectRocket dashboard (see Setup section above)
+**Fix:** Pastikan MongoDB Atlas atau provider Anda sudah dikonfigurasi dengan benar, dan `MONGODB_URI` sudah di-set di Heroku config vars.
 
 ### Issue: 500 Internal Server Error on API calls
 **Fix:** Check Heroku logs:
@@ -259,4 +254,4 @@ node -e "require('./config/database'); setTimeout(() => {}, 5000)"
 - ⚠️ Midtrans keys need real sandbox keys
 - ℹ️ Ready for testing setelah MongoDB auth configured
 
-**Start Here:** Setup MongoDB authentication di ObjectRocket dashboard, then follow testing steps above.
+**Start Here:** Setup MongoDB connection di Heroku (pastikan `MONGODB_URI` valid), then follow testing steps above.

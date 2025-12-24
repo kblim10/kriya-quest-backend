@@ -100,6 +100,7 @@ backend-kriya-quest/
 ├── README.md
 ├── TESTING.md                # Testing guide ⭐ START HERE
 ├── QUICKSTART.md             # Quick setup guide
+├── MONGODB-ATLAS-SETUP.md    # MongoDB Atlas setup guide (IMPORTANT)
 ├── PHASE1-IMPLEMENTATION.md  # Admin & Invite system documentation
 ├── PHASE2-IMPLEMENTATION.md  # Payment & Real-time documentation
 └── DEPLOYMENT.md             # Production deployment guide
@@ -159,13 +160,21 @@ Admin account ini yang akan digunakan untuk:
 - Generate invite tokens untuk craftsman
 - Manage users dan orders
 
-### 4. Setup MongoDB Atlas
+### 3. Setup MongoDB Atlas
 
+**📘 PENTING:** Ikuti panduan lengkap di **[MONGODB-ATLAS-SETUP.md](./MONGODB-ATLAS-SETUP.md)**
+
+**Quick steps:**
 1. Buat account di [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create new cluster (free tier)
-3. Create database user
-4. Whitelist IP address (0.0.0.0/0 untuk development)
-5. Get connection string dan paste ke `MONGODB_URI`
+2. Create new cluster (pilih **M0 Free tier** - Gratis)
+3. Create database user dengan password yang kuat
+4. Whitelist IP: `0.0.0.0/0` (Allow access from anywhere)
+5. Get connection string dan paste ke `MONGODB_URI` di `.env`:
+   ```env
+   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/kriyaquest?retryWrites=true&w=majority
+   ```
+
+💡 **Untuk panduan detail dengan screenshot dan troubleshooting, lihat [MONGODB-ATLAS-SETUP.md](./MONGODB-ATLAS-SETUP.md)**
 
 ### 5. Setup WhatsApp Business API
 

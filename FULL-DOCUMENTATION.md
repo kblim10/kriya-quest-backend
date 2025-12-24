@@ -56,7 +56,7 @@
           │              │                │                  │
     ┌─────▼─────┐  ┌─────▼─────┐   ┌─────▼─────┐    ┌──────▼──────┐
     │  MongoDB   │  │ Cloudinary │   │ Midtrans  │    │  WhatsApp   │
-    │ ObjectRocket│  │ (Storage)  │   │ (Payment) │    │  (Wablas)   │
+    │   Atlas    │  │ (Storage)  │   │ (Payment) │    │  (Wablas)   │
     └────────────┘  └────────────┘   └───────────┘    └─────────────┘
 ```
 
@@ -66,7 +66,7 @@
 |-------|------------|---------|
 | **Backend Runtime** | Node.js 18.x | Server environment |
 | **Backend Framework** | Express 5.1.0 | RESTful API |
-| **Database** | MongoDB (ObjectRocket) | NoSQL data store |
+| **Database** | MongoDB (Atlas/External) | NoSQL data store |
 | **ODM** | Mongoose 8.20.1 | MongoDB object modeling |
 | **Authentication** | JWT + bcryptjs | Secure token-based auth |
 | **Real-time** | Socket.IO 4.7.5 | WebSocket communication |
@@ -143,9 +143,8 @@ BACKEND_URL=https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com
 FRONTEND_URL=https://kriya-quest-dashboard.vercel.app
 GAME_URL=http://localhost:3000
 
-# Database
-MONGODB_URI=mongodb://kblim:Cahyo769%3F@iad2-c18-1.mongo.objectrocket.com:52367,.../kriya-quest?replicaSet=...
-ORMONGO_RS_URL=mongodb://kblim:Cahyo769%3F@iad2-c18-1.mongo.objectrocket.com:52367,.../kriya-quest?replicaSet=...
+# Database (MongoDB Atlas or external MongoDB service)
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/kriyaquest?retryWrites=true&w=majority
 
 # JWT
 JWT_SECRET=kriya-quest-jwt-secret-key-2024-production
@@ -669,7 +668,7 @@ if (product.model3dPublicId) {
 **URL:** https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com  
 **Version:** v23  
 **Dyno:** Free tier (512 MB RAM)  
-**Add-ons:** ObjectRocket for MongoDB (5 GB)
+**Database:** MongoDB Atlas (External)
 
 **Deployment Steps:**
 ```bash
@@ -1209,7 +1208,7 @@ Password: AdminKriya2024!
 ### System Health
 
 - Backend Status: ✅ Running (v23)
-- Database: ✅ Connected (ObjectRocket MongoDB)
+- Database: ✅ Connected (MongoDB Atlas)
 - Socket.IO: ✅ Active
 - Cloudinary: ✅ Configured
 - Midtrans: ✅ Configured (Sandbox)
